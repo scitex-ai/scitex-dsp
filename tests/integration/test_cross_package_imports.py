@@ -16,6 +16,8 @@ in its source tree. Two outcomes:
   (which installs every peer) catches cross-package renames.
 """
 
+import importlib
+
 import pytest
 
 # ===== AUTO-GENERATED: cross-package imports =====
@@ -24,6 +26,7 @@ CROSS_PACKAGE_IMPORTS = [
     "scitex_decorators",
     "scitex_dev",
     "scitex_gen",
+    "scitex_logging",
     "scitex_math",
     "scitex_nn._Filters",
     "scitex_nn._Hilbert",
@@ -41,7 +44,8 @@ def test_cross_package_dependency_imports_as_module_with_matching_name(module_na
     succeed and return a module whose ``__name__`` matches what we asked
     for (rejects shim modules that re-export under a different name)."""
     # Arrange
+    pytest.importorskip(module_name.split(".", 1)[0])
     # Act
-    mod = pytest.importorskip(module_name)
+    mod = importlib.import_module(module_name)
     # Assert
     assert mod.__name__ == module_name
