@@ -8,8 +8,11 @@ import warnings
 
 import matplotlib.pyplot as plt
 import numpy as np
+import scitex_logging as slogging
 from scipy.signal import chirp
 from scitex_dev import try_import_optional
+
+logger = slogging.getLogger(__name__)
 
 mne = try_import_optional("mne", pkg="scitex-dsp")
 MNE_AVAILABLE = mne is not None
@@ -217,7 +220,7 @@ def _demo_sig_pac(
     seq_len = int(t_sec * fs)
     t = np.arange(seq_len) / fs
     if verbose:
-        print(f"Generating signal with length: {seq_len}")
+        logger.info(f"Generating signal with length: {seq_len}")
 
     # Create empty array to store the signals
     signals = np.zeros((batch_size, n_chs, n_segments, seq_len))
@@ -288,7 +291,7 @@ def _demo_sig_periodic_1d(t_sec=10, fs=512, freqs_hz=None, verbose=False, **kwar
         n_freqs = random.randint(1, 5)
         freqs_hz = np.random.permutation(np.arange(fs))[:n_freqs]
         if verbose:
-            print(f"freqs_hz was randomly determined as {freqs_hz}")
+            logger.info(f"freqs_hz was randomly determined as {freqs_hz}")
 
     n = int(t_sec * fs)
     t = np.linspace(0, t_sec, n, endpoint=False)
@@ -353,12 +356,18 @@ if __name__ == "__main__":
         # plt wrapper).
         CONFIG, sys.stdout, sys.stderr, plt, CC = scitex.session.start(sys, plt)
 
+    # NOTE: "meg" is intentionally excluded from this smoke-tested gallery.
+    # ``_demo_sig_meg`` calls ``mne.datasets.sample.data_path()`` — a ~1.5 GB
+    # network download that is unavailable/undesirable in CI (and fails outright
+    # when the runner's ``MNE_DATA`` points at a nonexistent dir). The real-MEG
+    # path stays available for users via ``demo_sig(sig_type="meg")`` once the
+    # MNE "sample" dataset is present locally; the smoke demo keeps only the
+    # self-contained synthetic signal types.
     SIG_TYPES = [
         "uniform",
         "gauss",
         "periodic",
         "chirp",
-        "meg",
         "ripple",
         "tensorpac",
         "pac",

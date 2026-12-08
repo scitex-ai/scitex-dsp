@@ -53,10 +53,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install (best-effort fallback chain)
+      - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[all,dev]" || pip install -e ".[dev]" || pip install -e .
+          python -m pip install -e ".[all,dev]"
       - name: Run pytest
         run: |
           if [ -d tests ]; then
@@ -147,8 +147,7 @@ jobs:
 
   sync-main:
     # Open develop→main PR so main always equals the latest released
-    # commit. Branch-protected mains require PR review; this job tries
-    # admin-merge but leaves the PR open if that isn't allowed.
+    # commit. Leave the PR open when repository merge requirements are pending.
     needs: publish
     runs-on: ubuntu-latest
     permissions:
@@ -180,5 +179,5 @@ jobs:
           else
             echo "Reusing existing PR #${EXISTING}"
           fi
-          gh pr merge "$EXISTING" --merge --admin \
-            || echo "Admin merge unavailable; PR left open for manual merge."
+          gh pr merge "$EXISTING" --merge \
+            || echo "Merge requirements pending; PR left open."

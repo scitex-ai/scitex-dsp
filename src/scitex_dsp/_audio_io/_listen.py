@@ -7,12 +7,27 @@ import os
 import sys
 
 import matplotlib.pyplot as plt
-import sounddevice as sd
+import scitex_logging as slogging
 
 os.environ["PULSE_SERVER"] = "unix:/mnt/wslg/PulseServer"
 
 # # WSL2 Sound Support
 # export PULSE_SERVER=unix:/mnt/wslg/PulseServer
+
+
+def _import_sounddevice():
+    try:
+        import sounddevice
+    except ImportError as exc:
+        raise ImportError(
+            "Audio device selection requires sounddevice. "
+            "Install it with `pip install scitex-dsp[audio]`."
+        ) from exc
+    return sounddevice
+
+
+def _emit(value):
+    slogging.getPlainConsole(__name__).emit(str(value))
 
 
 def list_and_select_device(
@@ -34,7 +49,7 @@ def list_and_select_device(
         Callable taking a prompt string and returning user input.
         Defaults to the builtin ``input``.
     print_fn : callable, optional
-        Callable used for output. Defaults to the builtin ``print``.
+        Callable used for output. Defaults to the package's plain stdout console.
 
     Example
     -------
@@ -48,12 +63,13 @@ def list_and_select_device(
     int
         Selected device ID
     """
+    sd = _import_sounddevice()
     if query_devices is None:
         query_devices = sd.query_devices
     if input_fn is None:
         input_fn = input
     if print_fn is None:
-        print_fn = print
+        print_fn = _emit
     try:
         print_fn("Available audio devices:")
         devices = query_devices()
@@ -75,7 +91,7 @@ if __name__ == "__main__":
     signal, time_points, sampling_freq = scitex.dsp.demo_sig("chirp")
 
     device_id = list_and_select_device()
-    sd.default.device = device_id
+    _import_sounddevice().default.device = device_id
 
     listen(signal, sampling_freq)
 
