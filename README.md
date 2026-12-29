@@ -76,6 +76,33 @@ src/scitex_dsp/
 All public functions accept `(channels, samples)` or
 `(batch, channels, samples)`.
 
+## Quick Start
+
+Calculate a feature summary from four invented phase-amplitude coupling values.
+
+```bash
+pip install scitex-dsp
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+import numpy as np
+from scitex_dsp import pac_features
+
+example = np.array([0.1, 0.2, 0.3, 0.4])
+features = pac_features(example, include_gmm=False)
+print(len(features["names"]), "features")
+```
+
+It prints:
+
+```text
+11 features
+```
+
+Tested with 0.2.0.
+
 ## Feature Extraction
 
 A named-scalar feature front-end turns a signal (or a PAC map) into a
