@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "ywatanabe (2024-11-02 23:09:49)"
 # File: ./scitex_repo/src/scitex/dsp/add_noise.py
 
 try:
@@ -121,8 +120,5 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/add_noise.py
-"""
 
 # EOF

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-04 02:12:00 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_wavelet.py
 
 """scitex.dsp.wavelet function"""
@@ -211,9 +210,6 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_wavelet.py
-"""
 
 
 # EOF

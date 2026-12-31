@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+- The catch22 backend returns the names and order used by pycatch22 1.x.
+  Update feature-name lookups and saved column layouts when upgrading.
+- Device selection loads PortAudio only for the default hardware query.
+- Ripple detection and FIR filter design now raise errors for invalid inputs.
+- Added a runnable feature-extraction example and refreshed the bundled API docs.
+
 ## [0.2.0] - 2026-07-02
 
 ### Added

@@ -5,32 +5,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dsp._detect_ripples &mdash; scitex-dsp 0.1.11 documentation</title>
+  <title>scitex_dsp._detect_ripples &mdash; scitex-dsp 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
-  
+
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=1e825a29"></script>
+      <script src="../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
-    <link rel="search" title="Search" href="../../search.html" /> 
+    <link rel="search" title="Search" href="../../search.html" />
 </head>
 
-<body class="wy-body-for-nav"> 
+<body class="wy-body-for-nav">
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
 
-          
-          
+
+
           <a href="../../index.html" class="icon icon-home">
             scitex-dsp
           </a>
@@ -70,11 +71,10 @@
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
-             
+
   <h1>Source code for scitex_dsp._detect_ripples</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-11-05 00:24:54 (ywatanabe)&quot;</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/dsp/_detect_ripples.py</span>
 
 
@@ -82,6 +82,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_peaks</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_gen</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_z</span>
 
@@ -103,26 +104,20 @@
     <span class="n">min_duration_ms</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
     <span class="n">return_preprocessed_signal</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    xx: 2-dimensional (n_chs, seq_len) or 3-dimensional (batch_size, n_chs, seq_len) wide-band signal.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span> <span class="o">=</span> <span class="n">_preprocess</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">low_hz</span><span class="p">,</span> <span class="n">high_hz</span><span class="p">,</span> <span class="n">smoothing_sigma_ms</span><span class="p">)</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">_find_events</span><span class="p">(</span><span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span><span class="p">,</span> <span class="n">sd</span><span class="p">,</span> <span class="n">min_duration_ms</span><span class="p">)</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">_drop_ripples_at_edges</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">low_hz</span><span class="p">,</span> <span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span><span class="p">)</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">_calc_relative_peak_position</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
-        <span class="c1"># df = _calc_incidence(df, xx_r, fs_r)</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">_sort_columns</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span> <span class="o">=</span> <span class="n">_preprocess</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">low_hz</span><span class="p">,</span> <span class="n">high_hz</span><span class="p">,</span> <span class="n">smoothing_sigma_ms</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">_find_events</span><span class="p">(</span><span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span><span class="p">,</span> <span class="n">sd</span><span class="p">,</span> <span class="n">min_duration_ms</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">_drop_ripples_at_edges</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">low_hz</span><span class="p">,</span> <span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">_calc_relative_peak_position</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="c1"># df = _calc_incidence(df, xx_r, fs_r)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">_sort_columns</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">return_preprocessed_signal</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">df</span>
-
-        <span class="k">elif</span> <span class="n">return_preprocessed_signal</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">df</span><span class="p">,</span> <span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span>
-
-    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Caught an error:&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="n">return_preprocessed_signal</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">df</span><span class="p">,</span> <span class="n">xx_r</span><span class="p">,</span> <span class="n">fs_r</span>
+    <span class="k">return</span> <span class="n">df</span></div>
 
 
 
@@ -143,8 +138,8 @@
     <span class="n">fs_tgt</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">fs_tgt_default</span><span class="p">,</span> <span class="n">fs_tgt_safe</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">fs_tgt</span> <span class="o">&gt;</span> <span class="n">fs_tgt_default</span><span class="p">:</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;detect_ripples: target fs raised from </span><span class="si">{</span><span class="n">fs_tgt_default</span><span class="si">}</span><span class="s2"> to &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fs_tgt</span><span class="si">}</span><span class="s2"> Hz so Nyquist stays above high_hz=</span><span class="si">{</span><span class="n">high_hz</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"detect_ripples: target fs raised from </span><span class="si">{</span><span class="n">fs_tgt_default</span><span class="si">}</span><span class="s2"> to "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fs_tgt</span><span class="si">}</span><span class="s2"> Hz so Nyquist stays above high_hz=</span><span class="si">{</span><span class="n">high_hz</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -166,8 +161,8 @@
         <span class="n">xx</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">&quot;detect_ripples: single-channel input — skipping the &quot;</span>
-            <span class="s2">&quot;cross-channel mean subtraction (would zero the signal).&quot;</span><span class="p">,</span>
+            <span class="s2">"detect_ripples: single-channel input — skipping the "</span>
+            <span class="s2">"cross-channel mean subtraction (would zero the signal)."</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -236,17 +231,17 @@
             <span class="n">starts</span><span class="p">,</span> <span class="n">ends</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">peak_ranges</span><span class="p">)</span> <span class="k">if</span> <span class="n">peak_ranges</span> <span class="k">else</span> <span class="p">([],</span> <span class="p">[])</span>
             <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">&quot;start_s&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">starts</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs_r</span><span class="p">,</span>
-                    <span class="s2">&quot;peak_s&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">peaks_all</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs_r</span><span class="p">,</span>
-                    <span class="s2">&quot;end_s&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">ends</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs_r</span><span class="p">,</span>
-                    <span class="s2">&quot;peak_amp_sd&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">peak_amplitudes_sd</span><span class="p">),</span>
+                    <span class="s2">"start_s"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">starts</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs_r</span><span class="p">,</span>
+                    <span class="s2">"peak_s"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">peaks_all</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs_r</span><span class="p">,</span>
+                    <span class="s2">"end_s"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">ends</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs_r</span><span class="p">,</span>
+                    <span class="s2">"peak_amp_sd"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">peak_amplitudes_sd</span><span class="p">),</span>
                 <span class="p">}</span>
             <span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;start_s&quot;</span><span class="p">,</span> <span class="s2">&quot;peak_s&quot;</span><span class="p">,</span> <span class="s2">&quot;end_s&quot;</span><span class="p">,</span> <span class="s2">&quot;peak_amp_sd&quot;</span><span class="p">])</span>
+            <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"start_s"</span><span class="p">,</span> <span class="s2">"peak_s"</span><span class="p">,</span> <span class="s2">"end_s"</span><span class="p">,</span> <span class="s2">"peak_amp_sd"</span><span class="p">])</span>
 
         <span class="c1"># Duration</span>
-        <span class="n">df</span><span class="p">[</span><span class="s2">&quot;duration_s&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">end_s</span> <span class="o">-</span> <span class="n">df</span><span class="o">.</span><span class="n">start_s</span>
+        <span class="n">df</span><span class="p">[</span><span class="s2">"duration_s"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">end_s</span> <span class="o">-</span> <span class="n">df</span><span class="o">.</span><span class="n">start_s</span>
 
         <span class="c1"># Filters events with short duration</span>
         <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">&gt;</span> <span class="p">(</span><span class="n">min_duration_ms</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">)]</span>
@@ -278,38 +273,38 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_calc_relative_peak_position</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
     <span class="n">delta_s</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">peak_s</span> <span class="o">-</span> <span class="n">df</span><span class="o">.</span><span class="n">start_s</span>
     <span class="n">rel_peak</span> <span class="o">=</span> <span class="n">delta_s</span> <span class="o">/</span> <span class="n">df</span><span class="o">.</span><span class="n">duration_s</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">&quot;rel_peak_pos&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">rel_peak</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"rel_peak_pos"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">rel_peak</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">df</span>
 
 
 <span class="c1"># def _calc_incidence(df, xx_r, fs_r):</span>
 <span class="c1">#     n_ripples = len(df)</span>
 <span class="c1">#     rec_s = xx_r.shape[-1] / fs_r</span>
-<span class="c1">#     df[&quot;incidence_hz&quot;] = n_ripples / rec_s</span>
+<span class="c1">#     df["incidence_hz"] = n_ripples / rec_s</span>
 <span class="c1">#     return df</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_sort_columns</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
     <span class="n">sorted_columns</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="s2">&quot;start_s&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;end_s&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;duration_s&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;peak_s&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;rel_peak_pos&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;peak_amp_sd&quot;</span><span class="p">,</span>
-        <span class="c1"># &quot;incidence_hz&quot;,</span>
+        <span class="s2">"start_s"</span><span class="p">,</span>
+        <span class="s2">"end_s"</span><span class="p">,</span>
+        <span class="s2">"duration_s"</span><span class="p">,</span>
+        <span class="s2">"peak_s"</span><span class="p">,</span>
+        <span class="s2">"rel_peak_pos"</span><span class="p">,</span>
+        <span class="s2">"peak_amp_sd"</span><span class="p">,</span>
+        <span class="c1"># "incidence_hz",</span>
     <span class="p">]</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">sorted_columns</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">df</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-    <span class="n">xx</span><span class="p">,</span> <span class="n">tt</span><span class="p">,</span> <span class="n">fs</span> <span class="o">=</span> <span class="n">demo_sig</span><span class="p">(</span><span class="n">sig_type</span><span class="o">=</span><span class="s2">&quot;ripple&quot;</span><span class="p">)</span>
+    <span class="n">xx</span><span class="p">,</span> <span class="n">tt</span><span class="p">,</span> <span class="n">fs</span> <span class="o">=</span> <span class="n">demo_sig</span><span class="p">(</span><span class="n">sig_type</span><span class="o">=</span><span class="s2">"ripple"</span><span class="p">)</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">detect_ripples</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">140</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="n">slogging</span><span class="o">.</span><span class="n">getPlainConsole</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">df</span><span class="p">))</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -317,9 +312,9 @@
 
     <span class="c1"># # Argument Parser</span>
     <span class="c1"># import argparse</span>
-    <span class="c1"># parser = argparse.ArgumentParser(description=&#39;&#39;)</span>
-    <span class="c1"># parser.add_argument(&#39;--var&#39;, &#39;-v&#39;, type=int, default=1, help=&#39;&#39;)</span>
-    <span class="c1"># parser.add_argument(&#39;--flag&#39;, &#39;-f&#39;, action=&#39;store_true&#39;, default=False, help=&#39;&#39;)</span>
+    <span class="c1"># parser = argparse.ArgumentParser(description='')</span>
+    <span class="c1"># parser.add_argument('--var', '-v', type=int, default=1, help='')</span>
+    <span class="c1"># parser.add_argument('--flag', '-f', action='store_true', default=False, help='')</span>
     <span class="c1"># args = parser.parse_args()</span>
     <span class="c1"># Main</span>
     <span class="n">CONFIG</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">CC</span> <span class="o">=</span> <span class="n">scitex</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">start</span><span class="p">(</span>
@@ -344,7 +339,7 @@
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
     <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
     provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
+
 
 </footer>
         </div>
@@ -355,7 +350,7 @@
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script> 
+  </script>
 
 </body>
 </html>

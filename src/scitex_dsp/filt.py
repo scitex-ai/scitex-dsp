@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-04 02:05:47 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/filt.py
 
 import numpy as np
@@ -150,8 +149,5 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/scitex/src/scitex/dsp/filt.py
-"""
 
 # EOF

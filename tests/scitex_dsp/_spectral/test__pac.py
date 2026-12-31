@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-07 13:15:42 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__pac.py
 
 import pytest
@@ -776,13 +775,10 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_pac.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-11-26 22:24:40 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_pac.py
 #
-# THIS_FILE = "/home/ywatanabe/proj/scitex_repo/src/scitex/dsp/_pac.py"
 #
 # import sys
 #
@@ -1117,5 +1113,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_pac.py
 # --------------------------------------------------------------------------------

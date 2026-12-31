@@ -19,9 +19,8 @@
   <a href="https://scitex-dsp.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-dsp?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-dsp/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dsp/test.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-dsp/actions/workflows/scitex-quality.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dsp/scitex-quality.yml?branch=develop&label=quality" alt="quality"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-dsp"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-dsp/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-dsp/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-dsp/ci.yml?branch=develop&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-dsp"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-dsp/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -101,7 +100,7 @@ It prints:
 11 features
 ```
 
-Tested with 0.2.0.
+Tested with 0.3.0.
 
 ## Feature Extraction
 

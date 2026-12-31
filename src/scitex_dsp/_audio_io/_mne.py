@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-04 02:07:36 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_mne.py
 
 import pandas as pd

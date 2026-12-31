@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-07 14:08:32 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__transform.py
 
 import pytest
@@ -445,10 +444,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_transform.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-04-08 12:41:59 (ywatanabe)"#!/usr/bin/env python3
 #
 #
 #
@@ -530,5 +527,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_transform.py
 # --------------------------------------------------------------------------------

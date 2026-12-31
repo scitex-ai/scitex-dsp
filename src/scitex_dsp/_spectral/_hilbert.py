@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-04 02:07:11 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_hilbert.py
 
 """
@@ -78,9 +77,6 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_hilbert.py
-"""
 
 
 # EOF

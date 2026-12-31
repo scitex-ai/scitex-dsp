@@ -461,10 +461,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/norm.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-04-05 12:15:42 (ywatanabe)"
 #
 # try:
 #     import torch as _torch
@@ -498,5 +496,4 @@ if __name__ == "__main__":
 #     return amp * x / _torch.maximum(MM, mm)
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/norm.py
 # --------------------------------------------------------------------------------

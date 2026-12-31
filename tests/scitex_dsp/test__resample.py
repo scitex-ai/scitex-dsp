@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 13:42:15 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__resample.py
 
 import pytest
@@ -456,10 +455,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_resample.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-04-13 02:35:11 (ywatanabe)"
 #
 # try:
 #     import torch
@@ -542,9 +539,7 @@ if __name__ == "__main__":
 # # EOF
 #
 # """
-# /home/ywatanabe/proj/entrance/scitex/dsp/_resample.py
 # """
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_resample.py
 # --------------------------------------------------------------------------------

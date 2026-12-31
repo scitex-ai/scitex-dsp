@@ -21,8 +21,12 @@ Spectral Primitives
 .. autofunction:: scitex_dsp.pac
    :no-index:
 
-.. autofunction:: scitex_dsp.wavelet
+.. py:function:: scitex_dsp.wavelet(x, fs, freq_scale="linear", out_scale="linear", device="auto", batch_size=32)
    :no-index:
+
+   Compute the continuous wavelet transform. Returns phase, amplitude, and
+   frequency. The default device uses CUDA when available and otherwise runs on
+   the CPU.
 
 .. autofunction:: scitex_dsp.modulation_index
    :no-index:

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-06-02 15:00:00 (ywatanabe)"
 # File: ./tests/scitex/dsp/test_params.py
 
 import numpy as np
@@ -346,7 +345,6 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/params.py
 # --------------------------------------------------------------------------------
 # import numpy as np
 # import pandas as pd
@@ -369,5 +367,4 @@ if __name__ == "__main__":
 #     "O1-O2",
 # ]
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/params.py
 # --------------------------------------------------------------------------------

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-06-01 20:45:00 (ywatanabe)"
 # File: ./tests/scitex/dsp/test__ensure_3d.py
 
 """
@@ -427,11 +426,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_ensure_3d.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "2024-11-05 01:03:47 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_ensure_3d.py
 #
 # from scitex.decorators import signal_fn
@@ -449,5 +446,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_ensure_3d.py
 # --------------------------------------------------------------------------------

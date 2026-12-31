@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-06 01:45:32 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_demo_sig.py
 
 import random
@@ -399,8 +398,5 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_demo_sig.py
-"""
 
 # EOF

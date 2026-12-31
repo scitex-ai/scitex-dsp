@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-06-01 21:00:00 (ywatanabe)"
 # File: ./tests/scitex/dsp/test_add_noise.py
 
 """
@@ -397,10 +396,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/add_noise.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "ywatanabe (2024-11-02 23:09:49)"
 # # File: ./scitex_repo/src/scitex/dsp/add_noise.py
 #
 # try:
@@ -523,11 +520,9 @@ if __name__ == "__main__":
 # # EOF
 #
 # """
-# /home/ywatanabe/proj/entrance/scitex/dsp/add_noise.py
 # """
 #
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/add_noise.py
 # --------------------------------------------------------------------------------
