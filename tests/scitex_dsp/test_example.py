@@ -629,10 +629,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/example.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-04-06 01:36:18 (ywatanabe)"
 #
 # import matplotlib
 #
@@ -862,7 +860,6 @@ if __name__ == "__main__":
 #     SIGMA = 10
 #
 #     plt, CC = scitex.plt.configure_mpl(plt, fig_scale=10)
-#     sdir = "/home/ywatanabe/proj/entrance/scitex/dsp/example/"
 #
 #     for sig_type in SIG_TYPES:
 #         # Demo Signal
@@ -895,5 +892,4 @@ if __name__ == "__main__":
 #     """
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/example.py
 # --------------------------------------------------------------------------------

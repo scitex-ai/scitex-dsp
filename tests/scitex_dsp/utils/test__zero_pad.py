@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2025-06-02 15:30:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/utils/test__zero_pad.py
 
 """Tests for zero padding utilities."""
@@ -818,13 +817,10 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/_zero_pad.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-11-26 10:30:34 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/utils/_zero_pad.py
 #
-# THIS_FILE = "/home/ywatanabe/proj/scitex_repo/src/scitex/dsp/utils/_zero_pad.py"
 #
 # import numpy as np
 #
@@ -884,5 +880,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/_zero_pad.py
 # --------------------------------------------------------------------------------

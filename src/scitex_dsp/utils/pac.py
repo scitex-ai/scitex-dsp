@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-05-26 06:26:29 (ywatanabe)"
-# File: /ssh:ywatanabe@sp:/home/ywatanabe/proj/scitex_repo/src/scitex/dsp/utils/pac.py
 # ----------------------------------------
 import os
 
@@ -185,8 +183,5 @@ if __name__ == "__main__":
     # Close
     scitex.session.close(CONFIG)
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/utils/pac.py
-"""
 
 # EOF

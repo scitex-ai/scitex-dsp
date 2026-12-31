@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-05 01:03:47 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_ensure_3d.py
 
 import numpy as np

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-06-01 20:50:00 (ywatanabe)"
 # File: ./tests/scitex/dsp/test_filt.py
 
 """
@@ -548,10 +547,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/filt.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-11-04 02:05:47 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/filt.py
 #
 # import numpy as np
@@ -711,11 +708,9 @@ if __name__ == "__main__":
 # # EOF
 #
 # """
-# /home/ywatanabe/proj/scitex/src/scitex/dsp/filt.py
 # """
 #
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/filt.py
 # --------------------------------------------------------------------------------

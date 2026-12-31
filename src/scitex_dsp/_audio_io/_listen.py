@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-08 09:15:59 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_listen.py
 
-import os
+import sys
 
 import scitex_logging as slogging
-
-os.environ["PULSE_SERVER"] = "unix:/mnt/wslg/PulseServer"
-
-# # WSL2 Sound Support
-# export PULSE_SERVER=unix:/mnt/wslg/PulseServer
 
 
 def _import_sounddevice():
     """Import the optional ``sounddevice`` engine (``scitex-dsp[all]``)."""
     try:
         import sounddevice
-    except ImportError as exc:
+    except (ImportError, OSError) as exc:
         raise ImportError(
-            "Audio device selection requires sounddevice. Install it via "
+            "Audio device selection requires sounddevice and PortAudio. Install "
+            "PortAudio for your system and install sounddevice via "
             "`pip install scitex-dsp[all]` (or `pip install sounddevice`)."
         ) from exc
     return sounddevice
@@ -38,13 +33,12 @@ def list_and_select_device(
     ----------
     query_devices : callable, optional
         Callable returning the list of audio devices. Defaults to
-        ``sounddevice.query_devices`` — pass a hand-rolled fake from
-        tests to avoid mocking PortAudio.
+        ``sounddevice.query_devices``.
     input_fn : callable, optional
         Callable taking a prompt string and returning user input.
         Defaults to the builtin ``input``.
     print_fn : callable, optional
-        Callable taking one string, used for the interactive listing.
+        Callable receiving prompts, errors, and the device listing.
         Defaults to the prefix-free stdout console of scitex-logging.
 
     Example
@@ -59,22 +53,28 @@ def list_and_select_device(
     int
         Selected device ID
     """
-    sd = _import_sounddevice()
     if query_devices is None:
-        query_devices = sd.query_devices
+        query_devices = _import_sounddevice().query_devices
+    portaudio_error = getattr(
+        sys.modules.get("sounddevice"), "PortAudioError", ValueError
+    )
     if input_fn is None:
         input_fn = input
     if print_fn is None:
-        print_fn = slogging.getPlainConsole(__name__).emit
+        console = slogging.getPlainConsole(__name__)
+
+        def print_fn(message):
+            console.emit(str(message))
+
     try:
         print_fn("Available audio devices:")
         devices = query_devices()
-        print_fn(str(devices))
+        print_fn(devices)
         device_id = int(input_fn("Enter the ID of the device you want to use: "))
         if device_id not in range(len(devices)):
             raise ValueError(f"Invalid device ID: {device_id}")
         return device_id
-    except (ValueError, sd.PortAudioError) as err:
+    except (ValueError, portaudio_error) as err:
         print_fn(f"Error during device selection: {err}")
         return 0
 

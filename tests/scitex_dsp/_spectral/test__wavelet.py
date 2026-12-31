@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 14:23:18 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__wavelet.py
 
 import pytest
@@ -510,11 +509,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_wavelet.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "2024-11-04 02:12:00 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_wavelet.py
 #
 # """scitex.dsp.wavelet function"""
@@ -719,12 +716,10 @@ if __name__ == "__main__":
 # # EOF
 #
 # """
-# /home/ywatanabe/proj/entrance/scitex/dsp/_wavelet.py
 # """
 #
 #
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_wavelet.py
 # --------------------------------------------------------------------------------

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-04 02:11:25 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_psd.py
 
 """This script does XYZ."""
@@ -107,8 +106,5 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_psd.py
-"""
 
 # EOF

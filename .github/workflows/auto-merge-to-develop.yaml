@@ -18,4 +18,6 @@ permissions:
 jobs:
   call:
     uses: scitex-ai/.github/.github/workflows/auto-merge-to-develop.yml@main
+    with:
+      runs_on: '["ubuntu-24.04"]'
     secrets: inherit

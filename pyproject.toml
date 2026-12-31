@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-dsp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Digital signal processing (PAC, Hilbert, Wavelet, filters, demo signals, …) — standalone module from the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.11"
-authors = [{name = "Yusuke Watanabe", email = "noreply@scitex.ai"}]
+authors = [{name = "SciTeX", email = "noreply@scitex.ai"}]
 keywords = ["scitex", "dsp", "signal-processing", "pytorch", "pac"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -112,8 +112,8 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ywatanabe1989/scitex-dsp"
-Repository = "https://github.com/ywatanabe1989/scitex-dsp"
+Homepage = "https://github.com/scitex-ai/scitex-dsp"
+Repository = "https://github.com/scitex-ai/scitex-dsp"
 Documentation = "https://scitex-dsp.readthedocs.io"
 
 [tool.setuptools.packages.find]

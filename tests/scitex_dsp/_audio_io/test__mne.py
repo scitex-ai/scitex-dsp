@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 12:42:57 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__mne.py
 
 import pytest
@@ -444,10 +443,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_mne.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-11-04 02:07:36 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_mne.py
 #
 # try:
@@ -491,5 +488,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_mne.py
 # --------------------------------------------------------------------------------

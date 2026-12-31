@@ -13,24 +13,12 @@ signature in production and the tests fail loudly.
 """
 
 import os
+import subprocess
 import sys
 
 import pytest
 
-pytest.importorskip("mne")
-# CI runners lack the PortAudio C library; sounddevice imports fine but raises
-# OSError at runtime. Skip the whole module rather than test-by-test.
-try:
-    import sounddevice  # noqa: F401
-
-    sounddevice.query_devices()
-except (OSError, ImportError) as _exc:  # pragma: no cover - env-specific
-    pytest.skip(
-        f"PortAudio/sounddevice unavailable: {_exc}",
-        allow_module_level=True,
-    )
-
-from scitex.dsp import list_and_select_device
+from scitex_dsp import list_and_select_device
 
 
 def _make_devices(n: int) -> list[dict]:
@@ -135,16 +123,23 @@ def test_list_and_select_device_prints_device_list_during_selection():
     assert any(str(devices) in line for line in recorder.lines)
 
 
-def test_list_and_select_device_returns_zero_on_portaudio_error():
-    # Arrange
-    import sounddevice as sd
+@pytest.fixture
+def sounddevice_engine():
+    try:
+        import sounddevice
+    except (ImportError, OSError):
+        pytest.skip("sounddevice or PortAudio is unavailable")
+    return sounddevice
 
-    def _raises() -> list[dict]:
-        raise sd.PortAudioError("No devices found")
+
+def test_list_and_select_device_returns_zero_on_portaudio_error(sounddevice_engine):
+    # Arrange
+    def query_devices() -> list[dict]:
+        raise sounddevice_engine.PortAudioError("No devices found")
 
     # Act
     device_id = list_and_select_device(
-        query_devices=_raises,
+        query_devices=query_devices,
         input_fn=lambda _prompt: "0",
         print_fn=lambda *a, **k: None,
     )
@@ -178,20 +173,19 @@ def test_list_and_select_device_returns_max_id_at_upper_boundary():
     assert device_id == 2
 
 
-def test_pulse_server_env_key_present_after_module_import():
+def test_device_selection_leaves_existing_pulse_server_in_place():
     # Arrange
+    env = {**os.environ, "PULSE_SERVER": "unix:/example/pulse"}
+    script = (
+        "import os; from scitex_dsp import list_and_select_device; "
+        "list_and_select_device(query_devices=lambda: ['Speaker'], "
+        "input_fn=lambda prompt: '0', print_fn=lambda message: None); "
+        "print(os.environ['PULSE_SERVER'])"
+    )
     # Act
-    value_present = "PULSE_SERVER" in os.environ
+    result = subprocess.check_output([sys.executable, "-c", script], env=env, text=True)
     # Assert
-    assert value_present is True
-
-
-def test_pulse_server_env_value_matches_wslg_socket_path():
-    # Arrange
-    # Act
-    value = os.environ["PULSE_SERVER"]
-    # Assert
-    assert value == "unix:/mnt/wslg/PulseServer"
+    assert result.strip() == env["PULSE_SERVER"]
 
 
 if __name__ == "__main__":

@@ -6,15 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex-dsp &mdash; scitex-dsp 0.1.11 documentation</title>
+  <title>scitex-dsp &mdash; scitex-dsp 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
-  
+
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=1e825a29"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -22,17 +23,17 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="API" href="api.html" /> 
+    <link rel="next" title="API" href="api.html" />
 </head>
 
-<body class="wy-body-for-nav"> 
+<body class="wy-body-for-nav">
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
 
-          
-          
+
+
           <a href="#" class="icon icon-home">
             scitex-dsp
           </a>
@@ -72,7 +73,7 @@
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
-             
+
   <section id="scitex-dsp">
 <h1>scitex-dsp<a class="headerlink" href="#scitex-dsp" title="Link to this heading"></a></h1>
 <p>Digital signal-processing primitives for neuroscience — Hilbert analytic
@@ -83,7 +84,7 @@ detection, deterministic demo signals, and pre-/post-processing utilities
 ecosystem as a standalone package.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">scitex_dsp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dsp</span>
 
-<span class="n">xx</span><span class="p">,</span> <span class="n">tt</span><span class="p">,</span> <span class="n">fs</span> <span class="o">=</span> <span class="n">dsp</span><span class="o">.</span><span class="n">demo_sig</span><span class="p">(</span><span class="n">sig_type</span><span class="o">=</span><span class="s2">&quot;chirp&quot;</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">xx</span><span class="p">,</span> <span class="n">tt</span><span class="p">,</span> <span class="n">fs</span> <span class="o">=</span> <span class="n">dsp</span><span class="o">.</span><span class="n">demo_sig</span><span class="p">(</span><span class="n">sig_type</span><span class="o">=</span><span class="s2">"chirp"</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
 <span class="n">ana</span> <span class="o">=</span> <span class="n">dsp</span><span class="o">.</span><span class="n">hilbert</span><span class="p">(</span><span class="n">xx</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -95,22 +96,20 @@ ecosystem as a standalone package.</p>
 <li class="toctree-l2"><a class="reference internal" href="api.html#io">IO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#performance">Performance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.hilbert"><code class="docutils literal notranslate"><span class="pre">hilbert()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.psd"><code class="docutils literal notranslate"><span class="pre">psd()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.band_powers"><code class="docutils literal notranslate"><span class="pre">band_powers()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.pac"><code class="docutils literal notranslate"><span class="pre">pac()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.wavelet"><code class="docutils literal notranslate"><span class="pre">wavelet()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.modulation_index"><code class="docutils literal notranslate"><span class="pre">modulation_index()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.pac_features"><code class="docutils literal notranslate"><span class="pre">pac_features()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.feature_registry"><code class="docutils literal notranslate"><span class="pre">feature_registry()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.extract_all"><code class="docutils literal notranslate"><span class="pre">extract_all()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.extract_all_registry"><code class="docutils literal notranslate"><span class="pre">extract_all_registry()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.feature_correlation"><code class="docutils literal notranslate"><span class="pre">feature_correlation()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.redundancy_summary"><code class="docutils literal notranslate"><span class="pre">redundancy_summary()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.pca_loadings"><code class="docutils literal notranslate"><span class="pre">pca_loadings()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.correlation_by_group"><code class="docutils literal notranslate"><span class="pre">correlation_by_group()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.crop"><code class="docutils literal notranslate"><span class="pre">crop()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.ensure_3d"><code class="docutils literal notranslate"><span class="pre">ensure_3d()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.resample"><code class="docutils literal notranslate"><span class="pre">resample()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.time"><code class="docutils literal notranslate"><span class="pre">time()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.demo_sig"><code class="docutils literal notranslate"><span class="pre">demo_sig()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.to_segments"><code class="docutils literal notranslate"><span class="pre">to_segments()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.to_sktime_df"><code class="docutils literal notranslate"><span class="pre">to_sktime_df()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.detect_ripples"><code class="docutils literal notranslate"><span class="pre">detect_ripples()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.list_and_select_device"><code class="docutils literal notranslate"><span class="pre">list_and_select_device()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#scitex_dsp.get_eeg_pos"><code class="docutils literal notranslate"><span class="pre">get_eeg_pos()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#spectral-primitives">Spectral Primitives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#feature-extraction">Feature Extraction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#pre-post-processing">Pre-/Post-processing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#ripple-detection">Ripple Detection</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#signal-synthesis">Signal Synthesis</a></li>
@@ -145,7 +144,7 @@ ecosystem as a standalone package.</p>
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
     <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
     provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
+
 
 </footer>
         </div>
@@ -156,7 +155,7 @@ ecosystem as a standalone package.</p>
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script> 
+  </script>
 
 </body>
 </html>

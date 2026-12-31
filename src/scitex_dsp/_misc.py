@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-05 01:03:32 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_misc.py
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-04-05 12:14:08 (ywatanabe)"
 
 from scitex_decorators import torch_fn
 

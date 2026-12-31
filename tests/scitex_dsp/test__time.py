@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 13:52:48 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__time.py
 
 import pytest
@@ -365,11 +364,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_time.py
 # --------------------------------------------------------------------------------
 # #!./env/bin/python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "2024-06-30 12:11:01 (ywatanabe)"
 # # /mnt/ssd/ripple-wm-code/scripts/externals/scitex/src/scitex/dsp/_time.py
 #
 #
@@ -408,5 +405,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_time.py
 # --------------------------------------------------------------------------------

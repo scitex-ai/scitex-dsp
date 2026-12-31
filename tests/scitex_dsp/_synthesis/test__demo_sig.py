@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-06-01 20:35:00 (ywatanabe)"
 # File: ./tests/scitex/dsp/test__demo_sig.py
 
 """
@@ -468,9 +467,7 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_demo_sig.py
 # --------------------------------------------------------------------------------
 # (source code omitted for brevity in test file)
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_demo_sig.py
 # --------------------------------------------------------------------------------

@@ -451,10 +451,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/reference.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "ywatanabe (2024-11-02 22:48:44)"
 # # File: ./scitex_repo/src/scitex/dsp/reference.py
 #
 # try:
@@ -515,5 +513,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/reference.py
 # --------------------------------------------------------------------------------

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-04-05 12:15:42 (ywatanabe)"
 
 try:
     import torch as _torch

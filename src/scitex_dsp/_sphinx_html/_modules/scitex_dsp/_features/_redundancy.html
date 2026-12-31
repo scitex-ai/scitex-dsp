@@ -1,0 +1,572 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scitex_dsp._features._redundancy &mdash; scitex-dsp 0.3.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+
+
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+
+          <a href="../../../index.html" class="icon icon-home">
+            scitex-dsp
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">scitex-dsp</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scitex_dsp._features._redundancy</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+
+  <h1>Source code for scitex_dsp._features._redundancy</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">"""Feature-redundancy audit for the mixed PAC-19 + catch22-22 feature set.</span>
+
+<span class="sd">Downstream (neurovista) summarises each iEEG window into the flat named vector</span>
+<span class="sd">produced by :func:`scitex_dsp._features.extract_all` — a mix of the PAC-summary</span>
+<span class="sd">families (``pac_z_nan`` / ``pac_z_gmm`` / ``phase_circular``) and the 22</span>
+<span class="sd">``catch22`` features. Before feeding that descriptor to a classifier they want</span>
+<span class="sd">to know how *redundant* it is: which features co-vary, whether within-family</span>
+<span class="sd">correlation dominates cross-family correlation, and how much variance a few PCA</span>
+<span class="sd">components capture. This module ships that audit as a small library so their</span>
+<span class="sd">ad-hoc ``scripts/pac/stats/corr_pac19_catch22_*.py`` scripts can be retired.</span>
+
+<span class="sd">Everything is driven by the feature REGISTRY family</span>
+<span class="sd">(:func:`scitex_dsp._features.extract_all_registry`), so block grouping and</span>
+<span class="sd">labels come from provenance metadata rather than hand-typed name lists. A</span>
+<span class="sd">feature name that is absent from the registry is placed in an ``"other"`` block</span>
+<span class="sd">rather than raising.</span>
+
+<span class="sd">Capabilities</span>
+<span class="sd">------------</span>
+<span class="sd">- :func:`feature_correlation` — mixed-family correlation matrix (Spearman or</span>
+<span class="sd">  Pearson) plus a family-block-ordered view and the block boundaries.</span>
+<span class="sd">- :func:`redundancy_summary` — within-block vs cross-block mean/median ``|r|``.</span>
+<span class="sd">- :func:`pca_loadings` — PCA loadings + explained-variance ratio on</span>
+<span class="sd">  standardized features (with the variance-is-not-prediction caveat).</span>
+<span class="sd">- :func:`correlation_by_group` — per-group correlation matrices and their</span>
+<span class="sd">  difference, for epoch / latency-window comparisons (e.g. preictal vs ictal).</span>
+
+<span class="sd">Dependencies</span>
+<span class="sd">------------</span>
+<span class="sd">- ``numpy`` / ``pandas`` / ``scipy`` are core dependencies.</span>
+<span class="sd">- ``scipy.cluster.hierarchy`` provides the hierarchical-cluster ordering (core</span>
+<span class="sd">  dep, always available).</span>
+<span class="sd">- ``scikit-learn`` (the ``[features]`` extra) is required only by</span>
+<span class="sd">  :func:`pca_loadings`; it is imported lazily and its absence raises a clear</span>
+<span class="sd">  ``ImportError`` naming the extra.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"feature_correlation"</span><span class="p">,</span>
+    <span class="s2">"redundancy_summary"</span><span class="p">,</span>
+    <span class="s2">"pca_loadings"</span><span class="p">,</span>
+    <span class="s2">"correlation_by_group"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Registry-driven family lookup.</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="n">_OTHER_BLOCK</span> <span class="o">=</span> <span class="s2">"other"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_family_of</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Map each feature name to its registry ``family`` (``"other"`` if absent).</span>
+
+<span class="sd">    The registry is queried once via</span>
+<span class="sd">    :func:`scitex_dsp._features.extract_all_registry`; names not documented by</span>
+<span class="sd">    any backend fall into the ``"other"`` block instead of raising.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">._extract_all</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_all_registry</span>
+
+    <span class="n">registry</span> <span class="o">=</span> <span class="n">extract_all_registry</span><span class="p">()</span>
+    <span class="n">families</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">family</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"family"</span><span class="p">]</span> <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_OTHER_BLOCK</span>
+        <span class="n">families</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">family</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">families</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_X_names</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Coerce ``X`` to a 2-D float array and validate it against ``names``."""</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"X must be 2-D (n_samples, n_features); got shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">!r}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"X has </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> feature columns but </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2"> names were "</span>
+            <span class="s2">"given; they must match."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">arr</span><span class="p">,</span> <span class="n">names</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_correlation_matrix</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the (n_features, n_features) correlation matrix for ``method``."""</span>
+    <span class="n">method</span> <span class="o">=</span> <span class="n">method</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"spearman"</span><span class="p">,</span> <span class="s2">"pearson"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"method must be 'spearman' or 'pearson'; got </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"spearman"</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">rankdata</span>
+
+        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">rankdata</span><span class="p">(</span><span class="n">arr</span><span class="p">[:,</span> <span class="n">j</span><span class="p">])</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">arr</span>
+    <span class="n">corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">corr</span><span class="p">)</span>
+    <span class="c1"># Constant columns yield NaN in corrcoef; treat a feature as uncorrelated</span>
+    <span class="c1"># with others (0) but perfectly self-correlated (1) so the matrix stays</span>
+    <span class="c1"># well-formed for downstream ordering/summaries.</span>
+    <span class="n">corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">corr</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_block_order_indices</span><span class="p">(</span><span class="n">families</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Order feature indices so identical families are contiguous.</span>
+
+<span class="sd">    Families appear in first-seen order; indices within a family keep their</span>
+<span class="sd">    original order. This is the "block" ordering that groups</span>
+<span class="sd">    ``pac_z_nan`` / ``pac_z_gmm`` / ``phase_circular`` / ``catch22`` / ``other``</span>
+<span class="sd">    into contiguous runs.</span>
+<span class="sd">    """</span>
+    <span class="n">seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">fam</span> <span class="ow">in</span> <span class="n">families</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">fam</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fam</span><span class="p">)</span>
+    <span class="n">order</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">fam</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+        <span class="n">order</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">families</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span> <span class="o">==</span> <span class="n">fam</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">order</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cluster_order_indices</span><span class="p">(</span><span class="n">corr</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Hierarchical-cluster leaf order for a correlation matrix.</span>
+
+<span class="sd">    Uses average linkage on a ``1 - |r|`` distance; returns the dendrogram leaf</span>
+<span class="sd">    order so strongly-correlated features sit next to each other. Falls back to</span>
+<span class="sd">    the identity order for degenerate (&lt;=2 feature) matrices.</span>
+<span class="sd">    """</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">corr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.cluster.hierarchy</span><span class="w"> </span><span class="kn">import</span> <span class="n">leaves_list</span><span class="p">,</span> <span class="n">linkage</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">squareform</span>
+
+    <span class="n">distance</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">corr</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="p">(</span><span class="n">distance</span> <span class="o">+</span> <span class="n">distance</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="mf">2.0</span>
+    <span class="n">condensed</span> <span class="o">=</span> <span class="n">squareform</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">checks</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">linkage_matrix</span> <span class="o">=</span> <span class="n">linkage</span><span class="p">(</span><span class="n">condensed</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"average"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">leaves_list</span><span class="p">(</span><span class="n">linkage_matrix</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="feature_correlation">
+<a class="viewcode-back" href="../../../api.html#scitex_dsp.feature_correlation">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">feature_correlation</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"spearman"</span><span class="p">,</span>
+    <span class="n">block_order</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Mixed-family correlation matrix with registry block ordering.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array-like</span>
+<span class="sd">        A 2-D array of shape ``(n_samples, n_features)`` (one row per window).</span>
+<span class="sd">    names : sequence of str</span>
+<span class="sd">        Feature names aligned to the columns of ``X`` (from ``extract_all``).</span>
+<span class="sd">    method : str, optional</span>
+<span class="sd">        ``"spearman"`` (default, rank correlation) or ``"pearson"``.</span>
+<span class="sd">    block_order : bool, optional</span>
+<span class="sd">        When ``True`` (default) the ordered view groups registry families into contiguous blocks and hierarchically clusters within each block; when ``False`` the ordered view equals the input order.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        A mapping with keys ``"matrix"`` (the correlation ``DataFrame`` in input order), ``"ordered_matrix"`` (the block/cluster-ordered ``DataFrame``), ``"ordered_names"`` (names in the ordered layout), ``"families"`` (registry family per input name), ``"ordered_families"`` (family per ordered name), ``"block_boundaries"`` (dict family to ``(start, stop)`` index range in the ordered layout) and ``"method"``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Block grouping and labels come from :func:`extract_all_registry`; names absent from the registry fall into the ``"other"`` block.</span>
+<span class="sd">    """</span>
+    <span class="n">arr</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">_validate_X_names</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="n">families</span> <span class="o">=</span> <span class="n">_family_of</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+    <span class="n">corr</span> <span class="o">=</span> <span class="n">_correlation_matrix</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">names</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">block_order</span><span class="p">:</span>
+        <span class="n">block_idx</span> <span class="o">=</span> <span class="n">_block_order_indices</span><span class="p">(</span><span class="n">families</span><span class="p">)</span>
+        <span class="n">block_families</span> <span class="o">=</span> <span class="p">[</span><span class="n">families</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">block_idx</span><span class="p">]</span>
+        <span class="n">seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">fam</span> <span class="ow">in</span> <span class="n">block_families</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">fam</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fam</span><span class="p">)</span>
+        <span class="n">ordered_idx</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">fam</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="n">members</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">block_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">block_families</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span> <span class="o">==</span> <span class="n">fam</span>
+            <span class="p">]</span>
+            <span class="n">sub</span> <span class="o">=</span> <span class="n">corr</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">members</span><span class="p">,</span> <span class="n">members</span><span class="p">)]</span>
+            <span class="n">sub_order</span> <span class="o">=</span> <span class="n">_cluster_order_indices</span><span class="p">(</span><span class="n">sub</span><span class="p">)</span>
+            <span class="n">ordered_idx</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">members</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">sub_order</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">ordered_idx</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+
+    <span class="n">ordered_names</span> <span class="o">=</span> <span class="p">[</span><span class="n">names</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ordered_idx</span><span class="p">]</span>
+    <span class="n">ordered_families</span> <span class="o">=</span> <span class="p">[</span><span class="n">families</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ordered_idx</span><span class="p">]</span>
+    <span class="n">ordered_matrix</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">ordered_idx</span><span class="p">,</span> <span class="n">ordered_idx</span><span class="p">]</span>
+
+    <span class="n">boundaries</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">pos</span><span class="p">,</span> <span class="n">fam</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ordered_families</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">fam</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">boundaries</span><span class="p">:</span>
+            <span class="n">boundaries</span><span class="p">[</span><span class="n">fam</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">pos</span><span class="p">,</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">boundaries</span><span class="p">[</span><span class="n">fam</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">block_boundaries</span> <span class="o">=</span> <span class="p">{</span><span class="n">fam</span><span class="p">:</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="k">for</span> <span class="n">fam</span><span class="p">,</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="ow">in</span> <span class="n">boundaries</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"matrix"</span><span class="p">:</span> <span class="n">matrix</span><span class="p">,</span>
+        <span class="s2">"ordered_matrix"</span><span class="p">:</span> <span class="n">ordered_matrix</span><span class="p">,</span>
+        <span class="s2">"ordered_names"</span><span class="p">:</span> <span class="n">ordered_names</span><span class="p">,</span>
+        <span class="s2">"families"</span><span class="p">:</span> <span class="n">families</span><span class="p">,</span>
+        <span class="s2">"ordered_families"</span><span class="p">:</span> <span class="n">ordered_families</span><span class="p">,</span>
+        <span class="s2">"block_boundaries"</span><span class="p">:</span> <span class="n">block_boundaries</span><span class="p">,</span>
+        <span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+    <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="redundancy_summary">
+<a class="viewcode-back" href="../../../api.html#scitex_dsp.redundancy_summary">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">redundancy_summary</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"spearman"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Within-block vs cross-block ``|r|`` summary statistics.</span>
+
+<span class="sd">    Computes, per registry family, the mean and median absolute correlation</span>
+<span class="sd">    among that family's own features (within-block), plus a pooled within-block</span>
+<span class="sd">    row and a pooled cross-block row (correlations between features of</span>
+<span class="sd">    *different* families). This is the sanity table neurovista tracks (pooled</span>
+<span class="sd">    within-PAC and within-catch22 typically exceed the cross-family level).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array-like</span>
+<span class="sd">        A 2-D array of shape ``(n_samples, n_features)``.</span>
+<span class="sd">    names : sequence of str</span>
+<span class="sd">        Feature names aligned to the columns of ``X``.</span>
+<span class="sd">    method : str, optional</span>
+<span class="sd">        ``"spearman"`` (default) or ``"pearson"``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pandas.DataFrame</span>
+<span class="sd">        One row per family plus ``"within_all"`` and ``"cross"`` rows, with columns ``"scope"``, ``"family"``, ``"n_pairs"``, ``"mean_abs_r"`` and ``"median_abs_r"``. The mean/median are ``NaN`` when a scope has no eligible feature pairs.</span>
+<span class="sd">    """</span>
+    <span class="n">arr</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">_validate_X_names</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="n">families</span> <span class="o">=</span> <span class="n">_family_of</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+    <span class="n">corr</span> <span class="o">=</span> <span class="n">_correlation_matrix</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+    <span class="n">fam_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">families</span><span class="p">)</span>
+
+    <span class="n">n</span> <span class="o">=</span> <span class="n">corr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">iu</span><span class="p">,</span> <span class="n">ju</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">abs_r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">corr</span><span class="p">[</span><span class="n">iu</span><span class="p">,</span> <span class="n">ju</span><span class="p">])</span>
+    <span class="n">same_family</span> <span class="o">=</span> <span class="n">fam_arr</span><span class="p">[</span><span class="n">iu</span><span class="p">]</span> <span class="o">==</span> <span class="n">fam_arr</span><span class="p">[</span><span class="n">ju</span><span class="p">]</span>
+
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stats</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">family</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+        <span class="n">vals</span> <span class="o">=</span> <span class="n">abs_r</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"scope"</span><span class="p">:</span> <span class="n">scope</span><span class="p">,</span>
+            <span class="s2">"family"</span><span class="p">:</span> <span class="n">family</span><span class="p">,</span>
+            <span class="s2">"n_pairs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">vals</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
+            <span class="s2">"mean_abs_r"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">vals</span><span class="p">))</span> <span class="k">if</span> <span class="n">vals</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"median_abs_r"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">vals</span><span class="p">))</span> <span class="k">if</span> <span class="n">vals</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+        <span class="p">}</span>
+
+    <span class="k">for</span> <span class="n">fam</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">families</span><span class="p">):</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">same_family</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">fam_arr</span><span class="p">[</span><span class="n">iu</span><span class="p">]</span> <span class="o">==</span> <span class="n">fam</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_stats</span><span class="p">(</span><span class="s2">"within_family"</span><span class="p">,</span> <span class="n">fam</span><span class="p">,</span> <span class="n">mask</span><span class="p">))</span>
+
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_stats</span><span class="p">(</span><span class="s2">"within_all"</span><span class="p">,</span> <span class="s2">"*"</span><span class="p">,</span> <span class="n">same_family</span><span class="p">))</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_stats</span><span class="p">(</span><span class="s2">"cross"</span><span class="p">,</span> <span class="s2">"*"</span><span class="p">,</span> <span class="o">~</span><span class="n">same_family</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">,</span> <span class="s2">"family"</span><span class="p">,</span> <span class="s2">"n_pairs"</span><span class="p">,</span> <span class="s2">"mean_abs_r"</span><span class="p">,</span> <span class="s2">"median_abs_r"</span><span class="p">],</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="pca_loadings">
+<a class="viewcode-back" href="../../../api.html#scitex_dsp.pca_loadings">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pca_loadings</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">n_components</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">standardize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""PCA loadings and explained-variance ratio on the feature set.</span>
+
+<span class="sd">    .. warning::</span>
+
+<span class="sd">       Variance is not prediction. A component that captures a large share of</span>
+<span class="sd">       the feature variance is not necessarily predictive of the outcome</span>
+<span class="sd">       (e.g. seizure onset). PCA is an unsupervised redundancy/geometry probe;</span>
+<span class="sd">       use it to see which features move together, not to rank features by</span>
+<span class="sd">       predictive value. Pair it with a supervised model for that question.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array-like</span>
+<span class="sd">        A 2-D array of shape ``(n_samples, n_features)``.</span>
+<span class="sd">    names : sequence of str</span>
+<span class="sd">        Feature names aligned to the columns of ``X``.</span>
+<span class="sd">    n_components : int, optional</span>
+<span class="sd">        Number of components; defaults to ``min(n_samples, n_features)``.</span>
+<span class="sd">    standardize : bool, optional</span>
+<span class="sd">        When ``True`` (default) each feature is z-scored (zero mean, unit variance) before PCA so high-variance-unit features do not dominate.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        A mapping with keys ``"loadings"`` (a ``DataFrame`` of shape ``(n_components, n_features)`` indexed ``PC1..PCk``), ``"explained_variance_ratio"`` (a ``Series`` indexed ``PC1..PCk``), ``"n_components"``, ``"standardize"`` and ``"caveat"`` (the variance-is-not-prediction reminder as a string).</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ImportError</span>
+<span class="sd">        If scikit-learn is not installed; install the ``[all]`` extra via ``pip install scitex-dsp[all]``.</span>
+<span class="sd">    """</span>
+    <span class="n">arr</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">_validate_X_names</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">PCA</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># pragma: no cover - exercised via importorskip</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+            <span class="s2">"pca_loadings requires scikit-learn. Install the optional extra: "</span>
+            <span class="s2">"`pip install scitex-dsp[all]` (or `pip install scikit-learn`)."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+    <span class="n">data</span> <span class="o">=</span> <span class="n">arr</span>
+    <span class="k">if</span> <span class="n">standardize</span><span class="p">:</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">std</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">std</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">std</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">std</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">std</span>
+
+    <span class="n">max_components</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_components</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">n_components</span> <span class="o">=</span> <span class="n">max_components</span>
+    <span class="n">n_components</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">n_components</span><span class="p">,</span> <span class="n">max_components</span><span class="p">))</span>
+
+    <span class="n">pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="n">n_components</span><span class="p">)</span>
+    <span class="n">pca</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+    <span class="n">component_labels</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"PC</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_components</span><span class="p">)]</span>
+    <span class="n">loadings</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">pca</span><span class="o">.</span><span class="n">components_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">component_labels</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">names</span>
+    <span class="p">)</span>
+    <span class="n">explained</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="n">pca</span><span class="o">.</span><span class="n">explained_variance_ratio_</span><span class="p">,</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">component_labels</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"explained_variance_ratio"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">caveat</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"Variance is not prediction: a high-variance PCA component is not "</span>
+        <span class="s2">"necessarily predictive of the outcome. Use PCA as an unsupervised "</span>
+        <span class="s2">"redundancy probe, not a feature-importance ranking."</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"loadings"</span><span class="p">:</span> <span class="n">loadings</span><span class="p">,</span>
+        <span class="s2">"explained_variance_ratio"</span><span class="p">:</span> <span class="n">explained</span><span class="p">,</span>
+        <span class="s2">"n_components"</span><span class="p">:</span> <span class="n">n_components</span><span class="p">,</span>
+        <span class="s2">"standardize"</span><span class="p">:</span> <span class="n">standardize</span><span class="p">,</span>
+        <span class="s2">"caveat"</span><span class="p">:</span> <span class="n">caveat</span><span class="p">,</span>
+    <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="correlation_by_group">
+<a class="viewcode-back" href="../../../api.html#scitex_dsp.correlation_by_group">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">correlation_by_group</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">groups</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"spearman"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Per-group correlation matrices and their difference.</span>
+
+<span class="sd">    Splits the samples (rows) of ``X`` by ``groups`` and computes one</span>
+<span class="sd">    correlation matrix per group, then a difference matrix. This lets callers</span>
+<span class="sd">    compare epoch / latency windows — e.g. preictal (-16..-1 min) vs ictal</span>
+<span class="sd">    (0..+2 min) — and inspect ``corr(preictal) - corr(ictal)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array-like</span>
+<span class="sd">        A 2-D array of shape ``(n_samples, n_features)``.</span>
+<span class="sd">    names : sequence of str</span>
+<span class="sd">        Feature names aligned to the columns of ``X``.</span>
+<span class="sd">    groups : array-like</span>
+<span class="sd">        Per-sample group assignment of length ``n_samples``. A boolean mask is treated as two groups (``False``, ``True``); any hashable labels also work.</span>
+<span class="sd">    method : str, optional</span>
+<span class="sd">        ``"spearman"`` (default) or ``"pearson"``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        A mapping with keys ``"matrices"`` (dict group-label to correlation ``DataFrame``), ``"group_labels"`` (sorted list of group labels), ``"difference"`` (the first-minus-second group ``DataFrame`` when exactly two groups are present, else ``None``), ``"difference_pair"`` (the ``(first, second)`` label tuple used for the difference, else ``None``) and ``"method"``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``groups`` length does not match the number of samples, or a group has fewer than two samples.</span>
+<span class="sd">    """</span>
+    <span class="n">arr</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">_validate_X_names</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="n">groups_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">groups_arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">groups_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"groups must be 1-D of length n_samples (</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">); got "</span>
+            <span class="sa">f</span><span class="s2">"shape </span><span class="si">{</span><span class="n">groups_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">!r}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">groups_arr</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="n">group_labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">g</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">groups_arr</span> <span class="o">==</span> <span class="n">g</span><span class="p">)]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">group_labels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">groups_arr</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+    <span class="n">matrices</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">group_labels</span><span class="p">:</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">groups_arr</span> <span class="o">==</span> <span class="n">label</span>
+        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"group </span><span class="si">{</span><span class="n">label</span><span class="si">!r}</span><span class="s2"> has fewer than 2 samples; cannot correlate."</span>
+            <span class="p">)</span>
+        <span class="n">sub</span> <span class="o">=</span> <span class="n">_correlation_matrix</span><span class="p">(</span><span class="n">arr</span><span class="p">[</span><span class="n">mask</span><span class="p">],</span> <span class="n">method</span><span class="p">)</span>
+        <span class="n">matrices</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">sub</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">names</span><span class="p">)</span>
+
+    <span class="n">difference</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">difference_pair</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group_labels</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">group_labels</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">group_labels</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">difference</span> <span class="o">=</span> <span class="n">matrices</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="o">-</span> <span class="n">matrices</span><span class="p">[</span><span class="n">second</span><span class="p">]</span>
+        <span class="n">difference_pair</span> <span class="o">=</span> <span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"matrices"</span><span class="p">:</span> <span class="n">matrices</span><span class="p">,</span>
+        <span class="s2">"group_labels"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">group_labels</span><span class="p">),</span>
+        <span class="s2">"difference"</span><span class="p">:</span> <span class="n">difference</span><span class="p">,</span>
+        <span class="s2">"difference_pair"</span><span class="p">:</span> <span class="n">difference_pair</span><span class="p">,</span>
+        <span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+    <span class="p">}</span></div>
+
+
+
+<span class="c1"># EOF</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Yusuke Watanabe.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+</body>
+</html>
