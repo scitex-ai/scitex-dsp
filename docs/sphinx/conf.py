@@ -1,18 +1,15 @@
 """Sphinx configuration for scitex-dsp."""
 
-import os
 import sys
+import tomllib
+from pathlib import Path
 
-sys.path.insert(0, os.path.abspath("../../src"))
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "src"))
 
 project = "scitex-dsp"
 copyright = "2026, Yusuke Watanabe"
-author = "Yusuke Watanabe"
-
-try:
-    from scitex_dsp import __version__ as release
-except ImportError:
-    release = "0.1.0"
+release = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
 
 extensions = [
     "sphinx.ext.autodoc",
@@ -48,6 +45,8 @@ autodoc_mock_imports = [
     "sounddevice",
     "tensorpac",
     "sktime",
+    "scitex_decorators",
+    "scitex_math",
     "scitex_nn",
     "scitex_gen",
 ]

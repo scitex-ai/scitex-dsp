@@ -1,6 +1,5 @@
 <!-- ---
 !-- title: ./scitex_repo/src/scitex/dsp/audio.md
-!-- author: ywatanabe
 !-- date: 2024-11-08 09:20:07
 !-- --- -->
 

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 10:52:57 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__hilbert.py
 
 import pytest
@@ -577,11 +576,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_hilbert.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "2024-11-04 02:07:11 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_hilbert.py
 #
 # """
@@ -652,12 +649,10 @@ if __name__ == "__main__":
 # # EOF
 #
 # """
-# /home/ywatanabe/proj/entrance/scitex/dsp/_hilbert.py
 # """
 #
 #
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_hilbert.py
 # --------------------------------------------------------------------------------

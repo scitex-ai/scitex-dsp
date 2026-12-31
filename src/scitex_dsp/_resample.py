@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-04-13 02:35:11 (ywatanabe)"
 
 try:
     import torch
@@ -77,7 +76,3 @@ if __name__ == "__main__":
     # plt.show()
 
 # EOF
-
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_resample.py
-"""

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-11-04 02:09:55 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_modulation_index.py
 
 try:
@@ -86,8 +85,5 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_modulation_index.py
-"""
 
 # EOF

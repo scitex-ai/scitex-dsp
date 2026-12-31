@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-06-02 15:24:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/utils/test_filter.py
 
 """Tests for filter functionality."""

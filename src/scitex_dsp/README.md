@@ -1,11 +1,10 @@
 <!-- ---
 !-- title: ./scitex_repo/src/scitex/dsp/README.md
-!-- author: ywatanabe
 !-- date: 2024-11-08 09:20:11
 !-- --- -->
 
 
-# [`scitex.dsp`](https://github.com/ywatanabe1989/scitex/tree/main/src/scitex/dsp/)
+# [`scitex.dsp`](https://github.com/scitex-ai/scitex-dsp)
 
 ## Overview
 The `scitex.dsp` module provides Digital Signal Processing (DSP) utilities written in **PyTorch**, optimized for **CUDA** devices when available. This module offers efficient implementations of various DSP algorithms and techniques.
@@ -139,9 +138,5 @@ The `scitex.dsp` module leverages PyTorch's GPU acceleration capabilities, provi
 Contributions to improve `scitex.dsp` are welcome. Please submit pull requests or open issues on the GitHub repository.
 
 ## License
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-## Contact
-Yusuke Watanabe (ywatanabe@scitex.ai)
-
-For more information and updates, please visit the [scitex GitHub repository](https://github.com/ywatanabe1989/scitex).
+AGPL-3.0-only. See the repository license for details.

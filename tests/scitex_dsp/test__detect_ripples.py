@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-05-31 21:45:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__detect_ripples.py
 
 """Comprehensive test suite for detect_ripples functionality.
@@ -763,11 +762,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_detect_ripples.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "2024-11-05 00:24:54 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_detect_ripples.py
 #
 # import numpy as np
@@ -981,5 +978,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_detect_ripples.py
 # --------------------------------------------------------------------------------

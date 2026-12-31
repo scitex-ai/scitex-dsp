@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-04 02:12:00 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/dsp/_wavelet.py
 
 """scitex.dsp.wavelet function"""
@@ -9,6 +8,7 @@ import scitex_logging as slogging
 from scitex_decorators import batch_fn, signal_fn
 from scitex_nn._Wavelet import Wavelet
 
+from ._device import resolve_device
 
 logger = slogging.getLogger(__name__)
 
@@ -21,9 +21,11 @@ def wavelet(
     fs,
     freq_scale="linear",
     out_scale="linear",
-    device="cuda",
+    device="auto",
     batch_size=32,
 ):
+    device = resolve_device(device)
+
     m = Wavelet(fs, freq_scale=freq_scale, out_scale="linear").to(device).eval()
     pha, amp, freqs = m(x.to(device))
 
@@ -151,7 +153,7 @@ if __name__ == "__main__":
         xx = xx[:, :, i_segment, :]
 
     # Main
-    pha, amp, freqs = wavelet(xx, fs, device="cuda")
+    pha, amp, freqs = wavelet(xx, fs)
     freqs = freqs[0, 0]
 
     # Plots
@@ -208,9 +210,6 @@ if __name__ == "__main__":
 
 # EOF
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/_wavelet.py
-"""
 
 
 # EOF

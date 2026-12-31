@@ -19,9 +19,8 @@
   <a href="https://scitex-dsp.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-dsp?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-dsp/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dsp/test.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-dsp/actions/workflows/scitex-quality.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dsp/scitex-quality.yml?branch=develop&label=quality" alt="quality"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-dsp"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-dsp/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-dsp/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-dsp/ci.yml?branch=develop&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-dsp"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-dsp/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -75,6 +74,66 @@ src/scitex_dsp/
 
 All public functions accept `(channels, samples)` or
 `(batch, channels, samples)`.
+
+## Quick Start
+
+Calculate a feature summary from four invented phase-amplitude coupling values.
+
+```bash
+pip install scitex-dsp
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+import numpy as np
+from scitex_dsp import pac_features
+
+example = np.array([0.1, 0.2, 0.3, 0.4])
+features = pac_features(example, include_gmm=False)
+print(len(features["names"]), "features")
+```
+
+It prints:
+
+```text
+11 features
+```
+
+Tested with 0.3.0.
+
+## Feature Extraction
+
+A named-scalar feature front-end turns a signal (or a PAC map) into a
+flat, self-documenting `{names, values}` descriptor — every value is
+traceable to its registry entry.
+
+```python
+import scitex_dsp as dsp
+
+# Canonical PAC-summary set from a PAC map (+ its provenance registry).
+feats = dsp.pac_features(pac_z)          # {"names": [...], "values": [...]}
+dsp.PAC_FEATURE_REGISTRY                  # what each feature means / how it is computed
+
+# Multi-backend front-end over many engines (pac + catch22) in one call.
+out = dsp.extract_all(x, fs)              # {"names": [...], "values": [...]}
+dsp.AVAILABLE_BACKENDS                     # ("pac", "catch22")
+dsp.extract_all_registry()                 # provenance for every emitted feature
+
+# Real GPU-PAC engine (opt-in); "auto" keeps the CPU-safe default.
+pac, f_pha, f_amp = dsp.pac(x, fs, backend="gpac")
+
+# Quantify how much a mixed feature set duplicates itself.
+dsp.feature_correlation(X, names)
+dsp.redundancy_summary(X, names)
+dsp.pca_loadings(X, names)
+dsp.correlation_by_group(X, names)
+```
+
+The pip-installable optionals (`tensorpac`, `pycatch22`, `scikit-learn`,
+`sounddevice`, and the `gpu-pac` GPU-PAC engine behind
+`pac(backend="gpac")`) ship in a single `[all]` extra: `pip install
+scitex-dsp[all]` (or, for just the GPU engine, `pip install gpu-pac`).
 
 ## 2 Interfaces
 

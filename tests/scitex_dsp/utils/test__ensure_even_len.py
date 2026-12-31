@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-06-02 15:40:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/utils/test__ensure_even_len.py
 
 """Tests for ensure_even_len function."""
@@ -626,11 +625,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/_ensure_even_len.py
 # --------------------------------------------------------------------------------
 # #!./env/bin/python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "2024-04-10 11:59:49 (ywatanabe)"
 #
 #
 # def ensure_even_len(x):
@@ -640,5 +637,4 @@ if __name__ == "__main__":
 #         return x[..., :-1]
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/_ensure_even_len.py
 # --------------------------------------------------------------------------------

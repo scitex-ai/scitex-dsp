@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "ywatanabe (2024-11-02 22:50:46)"
 # File: ./scitex_repo/src/scitex/dsp/_crop.py
 
 import numpy as np

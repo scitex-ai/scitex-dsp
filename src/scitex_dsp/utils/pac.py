@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-05-26 06:26:29 (ywatanabe)"
-# File: /ssh:ywatanabe@sp:/home/ywatanabe/proj/scitex_repo/src/scitex/dsp/utils/pac.py
 # ----------------------------------------
 import os
 
@@ -26,15 +24,15 @@ import numpy as np
 
 # Functions
 def calc_pac_with_tensorpac(xx, fs, t_sec, i_batch=0, i_ch=0):
-    # Lazy import — tensorpac is an optional dep (`scitex-dsp[pac]`).
+    # Lazy import — tensorpac is an optional dep (`scitex-dsp[all]`).
     # Importing at module top would break `scitex_dsp.utils` for users
     # who don't need this cross-check helper.
     try:
         import tensorpac
     except ImportError as exc:
         raise ImportError(
-            "calc_pac_with_tensorpac requires tensorpac. "
-            "Install it with `pip install scitex-dsp[pac]`."
+            "calc_pac_with_tensorpac requires tensorpac. Install it via "
+            "`pip install scitex-dsp[all]` (or `pip install tensorpac`)."
         ) from exc
 
     # Morlet's Wavelet Transfrmation
@@ -185,8 +183,5 @@ if __name__ == "__main__":
     # Close
     scitex.session.close(CONFIG)
 
-"""
-/home/ywatanabe/proj/entrance/scitex/dsp/utils/pac.py
-"""
 
 # EOF

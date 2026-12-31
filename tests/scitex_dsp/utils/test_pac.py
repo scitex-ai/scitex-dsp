@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2025-06-02 15:24:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/utils/test_pac.py
 
 """Tests for PAC (Phase-Amplitude Coupling) functionality."""
@@ -257,12 +256,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/pac.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
-# # Timestamp: "2025-05-26 06:26:29 (ywatanabe)"
-# # File: /ssh:ywatanabe@sp:/home/ywatanabe/proj/scitex_repo/src/scitex/dsp/utils/pac.py
 # # ----------------------------------------
 # import os
 #
@@ -432,11 +428,9 @@ if __name__ == "__main__":
 #     scitex.session.close(CONFIG)
 #
 # """
-# /home/ywatanabe/proj/entrance/scitex/dsp/utils/pac.py
 # """
 #
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/pac.py
 # --------------------------------------------------------------------------------

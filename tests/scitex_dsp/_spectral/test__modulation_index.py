@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 13:02:18 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/test__modulation_index.py
 
 import pytest
@@ -319,10 +318,8 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_modulation_index.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-11-04 02:09:55 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/_modulation_index.py
 #
 # try:
@@ -410,11 +407,9 @@ if __name__ == "__main__":
 # # EOF
 #
 # """
-# /home/ywatanabe/proj/entrance/scitex/dsp/_modulation_index.py
 # """
 #
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_modulation_index.py
 # --------------------------------------------------------------------------------

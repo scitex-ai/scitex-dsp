@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2025-06-02 15:45:00 (ywatanabe)"
 # File: ./scitex_repo/tests/scitex/dsp/utils/test__differential_bandpass_filters.py
 
 """Tests for differential bandpass filters."""
@@ -290,13 +289,10 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/_differential_bandpass_filters.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
-# # Time-stamp: "2024-11-26 22:24:13 (ywatanabe)"
 # # File: ./scitex_repo/src/scitex/dsp/utils/_differential_bandpass_filters.py
 #
-# THIS_FILE = "/home/ywatanabe/proj/scitex_repo/src/scitex/dsp/utils/_differential_bandpass_filters.py"
 #
 # import sys
 #
@@ -442,5 +438,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/utils/_differential_bandpass_filters.py
 # --------------------------------------------------------------------------------

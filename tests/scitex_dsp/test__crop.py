@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-06-01 20:30:00 (ywatanabe)"
 # File: ./tests/scitex/dsp/test__crop.py
 
 """
@@ -291,11 +290,9 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_crop.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
-# # Time-stamp: "ywatanabe (2024-11-02 22:50:46)"
 # # File: ./scitex_repo/src/scitex/dsp/_crop.py
 #
 # import numpy as np
@@ -419,5 +416,4 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/dsp/_crop.py
 # --------------------------------------------------------------------------------
